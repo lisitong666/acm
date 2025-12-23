@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>重要问卷调查（必填）</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+        /* 主弹窗 */
+        .prank-container {
+            background: #fff;
+            padding: 50px 40px;
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            z-index: 100;
+        }
+        h1 {
+            color: #ff3838;
+            font-size: 28px;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px rgba(255,56,56,0.3);
+        }
+        p {
+            font-size: 18px;
+            margin-bottom: 40px;
+            color: #333;
+        }
+        /* 按钮样式 */
+        .btn-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .like-btn {
+            background: #4cd964;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(76,217,100,0.4);
+        }
+        .dislike-btn {
+            background: #ff3838;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(255,56,56,0.4);
+        }
+        .btn:hover {
+            transform: scale(1.1);
+        }
+        /* 小弹窗（轰炸用） */
+        .mini-popup {
+            position: fixed;
+            background: rgba(255,255,255,0.9);
+            border: 2px solid #ff3838;
+            border-radius: 10px;
+            padding: 15px 20px;
+            font-size: 16px;
+            color: #ff3838;
+            font-weight: bold;
+            z-index: 999;
+            animation: bounce 0.5s infinite alternate;
+        }
+        /* 胜利弹窗 */
+        .win-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: #ffeb3b;
+            padding: 60px 40px;
+            border-radius: 20px;
+            box-shadow: 0 0 60px rgba(255,235,59,0.6);
+            text-align: center;
+            z-index: 1000;
+            transition: transform 0.5s ease;
+        }
+        .win-popup.active {
+            transform: translate(-50%, -50%) scale(1);
+        }
+        .win-popup h2 {
+            color: #ff5722;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+        .win-popup p {
+            font-size: 22px;
+            color: #333;
+        }
+        /* 动画 */
+        @keyframes bounce {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+        /* 背景漂浮元素 */
+        .float-item {
+            position: absolute;
+            font-size: 30px;
+            opacity: 0.7;
+            animation: float 3s infinite ease-in-out;
+        }
+        @keyframes float {
+            0%,100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景漂浮元素（增加混乱感） -->
+    <div class="float-item" style="top:10%; left:10%; animation-delay:0s;">😂</div>
+    <div class="float-item" style="top:20%; left:80%; animation-delay:0.5s;">🤣</div>
+    <div class="float-item" style="top:70%; left:20%; animation-delay:1s;">😜</div>
+    <div class="float-item" style="top:80%; left:70%; animation-delay:1.5s;">😝</div>
+
+    <!-- 主弹窗 -->
+    <div class="prank-container">
+        <h1>紧急问卷调查（关系到我的面子！）</h1>
+        <p>你觉得我是全世界最帅/最美的人吗？（请诚实回答）</p>
+        <div class="btn-group">
+            <button class="btn like-btn" id="likeBtn">当然是！</button>
+            <button class="btn dislike-btn" id="dislikeBtn">才不是</button>
+        </div>
+    </div>
+
+    <!-- 胜利弹窗 -->
+    <div class="win-popup" id="winPopup">
+        <h2>哈哈！被我套路了～</h2>
+        <p>你果然有眼光！整蛊成功！😜</p>
+    </div>
+
+    <!-- 洗脑音效 -->
+    <audio id="trollAudio" preload="auto">
+        <source src="https://cdn.jsdelivr.net/npm/troll-sound@1.0.0/troll.mp3" type="audio/mpeg">
+     您的浏览器不支持音频播放
+    </audio>
+
+    <script>
+        // DOM元素
+        const likeBtn = document.getElementById('likeBtn');
+        const dislikeBtn = document.getElementById('dislikeBtn');
+        const winPopup = document.getElementById('winPopup');
+        const trollAudio = document.getElementById('trollAudio');
+        const body = document.body;
+
+        // 点击“才不是”触发弹窗轰炸
+        dislikeBtn.addEventListener('click', () => {
+            // 播放洗脑音效
+            trollAudio.play().catch(() => {});
+
+            // 生成10个随机位置的小弹窗
+            for (let i = 0; i < 10; i++) {
+                const miniPopup = document.createElement('div');
+                miniPopup.classList.add('mini-popup');
+                miniPopup.textContent = '你撒谎！再选一次！';
+                
+                // 随机位置
+                const left = Math.random() * 80 + 10; // 10%-90%
+                const top = Math.random() * 80 + 10;
+                miniPopup.style.left = `${left}%`;
+                miniPopup.style.top = `${top}%`;
+                
+                // 随机动画延迟
+                miniPopup.style.animationDelay = `${Math.random() * 0.5}s`;
+                
+                body.appendChild(miniPopup);
+
+                // 3秒后移除小弹窗
+                setTimeout(() => {
+                    miniPopup.remove();
+                }, 3000);
+            }
+
+            // 让“才不是”按钮随机移动（不让点）
+            dislikeBtn.style.position = 'absolute';
+            dislikeBtn.style.left = `${Math.random() * 300 + 50}px`;
+            dislikeBtn.style.top = `${Math.random() * 200 + 50}px`;
+        });
+
+        // 点击“当然是”触发胜利弹窗
+        likeBtn.addEventListener('click', () => {
+            trollAudio.pause();
+            winPopup.classList.add('active');
+            // 5秒后自动关闭胜利弹窗（可选）
+            setTimeout(() => {
+                winPopup.classList.remove('active');
+            }, 5000);
+        });
+
+        // 防止页面被关闭（可选，增加整蛊效果）
+        window.addEventListener('beforeunload', (e) => {
+            e.preventDefault();
+            e.returnValue = '你还没回答完问卷呢！';
+        });
+    </script>
+</body>
+</html>
